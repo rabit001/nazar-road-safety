@@ -1,6 +1,17 @@
-# Python
+# Python cache
 __pycache__/
 *.py[cod]
 .pytest_cache/
+
+# Virtual environments
 .venv/
 venv/
+**/.venv/
+
+# Model weights
+*.pt
+*.onnx
+*.engine
+
+# Dataset and generated output
+ai-engine/data/
