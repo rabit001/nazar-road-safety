@@ -69,12 +69,14 @@ def analyze_detection_errors(
         else:
             classification_mismatches.append(match_details)
 
+    
     missed_ground_truth = []
 
     for gt_index, gt in enumerate(ground_truth):
         if gt_index not in matched_gt:
             best_iou = 0.0
             best_prediction = None
+            best_prediction_index = None
 
             for pred_index, prediction in enumerate(predictions):
                 iou = calculate_iou(
@@ -85,6 +87,7 @@ def analyze_detection_errors(
                 if iou > best_iou:
                     best_iou = iou
                     best_prediction = prediction
+                    best_prediction_index = pred_index
 
             missed_ground_truth.append({
                 "ground_truth_index": gt_index,
@@ -95,12 +98,24 @@ def analyze_detection_errors(
                     if best_prediction else None
                 ),
                 "best_overlap_iou": round(best_iou, 4),
+                "best_overlap_prediction_bbox": (
+                    best_prediction["bbox"]
+                    if best_prediction else None
+                ),
+                "best_overlap_prediction_index": (
+                    best_prediction_index
+                ),
+                "best_overlap_confidence": (
+                    best_prediction.get("confidence")
+                    if best_prediction else None
+                ),
                 "reason": (
                     "overlap_below_threshold"
                     if best_prediction
                     else "no_prediction"
                 )
             })
+
 
     unmatched_predictions = []
 
