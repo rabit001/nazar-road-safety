@@ -1,12 +1,14 @@
 from ultralytics import YOLO
 import cv2
 
+# Original COCO class IDs supported by YOLOv8
 TARGET_CLASSES = {
     0: "person",
     1: "bicycle",
     2: "car",
     3: "motorcycle",
     5: "bus",
+    7: "truck",
 }
 
 def generate_tiles(width, height, tile_size=1024, overlap=0.2):
@@ -74,10 +76,11 @@ def remove_duplicate_detections(detections, iou_threshold=0.45):
     return kept
 
 class ObjectDetector:
+
     def __init__(self, model_path="yolov8s.pt"):
         self.model = YOLO(model_path)
 
-    def detect(self, image_path, confidence=0.15):
+    def detect(self, image_path, confidence=0.25):
         results = self.model.predict(
             source=image_path,
             conf=confidence,

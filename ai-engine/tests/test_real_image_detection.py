@@ -24,7 +24,9 @@ def test_real_traffic_image_detection():
             "bicycle",
             "car",
             "motorcycle",
-            "bus"
+            "bus",
+            "truck",
+            "other_vehicle"
         }
 
         assert 0 <= detection["confidence"] <= 1

@@ -1,0 +1,317 @@
+{
+    "image": "data/test/traffic.jpg",
+    "width": 4592,
+    "height": 3448,
+    "annotations": [
+        {
+            "class_id": 0,
+            "class_name": "person",
+            "bbox": [
+                1042.51,
+                1715.89,
+                1504.95,
+                2604.25
+            ]
+        },
+        {
+            "class_id": 0,
+            "class_name": "person",
+            "bbox": [
+                1379.2,
+                1772.68,
+                1606.36,
+                2750.29
+            ]
+        },
+        {
+            "class_id": 0,
+            "class_name": "person",
+            "bbox": [
+                1642.87,
+                1744.28,
+                2052.57,
+                2547.46
+            ]
+        },
+        {
+            "class_id": 0,
+            "class_name": "person",
+            "bbox": [
+                1906.54,
+                1760.51,
+                2105.31,
+                2352.75
+            ]
+        },
+        {
+            "class_id": 0,
+            "class_name": "person",
+            "bbox": [
+                1995.78,
+                1728.06,
+                2214.83,
+                2239.17
+            ]
+        },
+        {
+            "class_id": 0,
+            "class_name": "person",
+            "bbox": [
+                2137.76,
+                1687.49,
+                2393.32,
+                2494.73
+            ]
+        },
+        {
+            "class_id": 0,
+            "class_name": "person",
+            "bbox": [
+                2352.75,
+                1699.66,
+                2571.8,
+                2466.33
+            ]
+        },
+        {
+            "class_id": 0,
+            "class_name": "person",
+            "bbox": [
+                2563.69,
+                1768.62,
+                2661.04,
+                2003.9
+            ]
+        },
+        {
+            "class_id": 0,
+            "class_name": "person",
+            "bbox": [
+                2713.78,
+                1724.0,
+                3001.79,
+                2186.44
+            ]
+        },
+        {
+            "class_id": 0,
+            "class_name": "person",
+            "bbox": [
+                2993.68,
+                1667.21,
+                3245.18,
+                2109.36
+            ]
+        },
+        {
+            "class_id": 0,
+            "class_name": "person",
+            "bbox": [
+                3241.12,
+                1687.49,
+                3541.3,
+                2089.08
+            ]
+        },
+        {
+            "class_id": 0,
+            "class_name": "person",
+            "bbox": [
+                3971.28,
+                1598.25,
+                4218.73,
+                1975.5
+            ]
+        },
+        {
+            "class_id": 0,
+            "class_name": "person",
+            "bbox": [
+                4194.39,
+                1594.19,
+                4470.23,
+                2259.45
+            ]
+        },
+        {
+            "class_id": 0,
+            "class_name": "person",
+            "bbox": [
+                4470.23,
+                1590.14,
+                4595.98,
+                1784.85
+            ]
+        },
+        {
+            "class_id": 0,
+            "class_name": "person",
+            "bbox": [
+                2677.27,
+                2437.94,
+                3212.72,
+                3038.3
+            ]
+        },
+        {
+            "class_id": 0,
+            "class_name": "person",
+            "bbox": [
+                1127.7,
+                1468.44,
+                1419.76,
+                1602.31
+            ]
+        },
+        {
+            "class_id": 2,
+            "class_name": "car",
+            "bbox": [
+                2093.14,
+                1553.63,
+                2835.47,
+                1983.61
+            ]
+        },
+        {
+            "class_id": 2,
+            "class_name": "car",
+            "bbox": [
+                543.57,
+                1452.22,
+                1099.3,
+                1569.85
+            ]
+        },
+        {
+            "class_id": 2,
+            "class_name": "car",
+            "bbox": [
+                872.14,
+                1529.29,
+                1306.18,
+                1683.44
+            ]
+        },
+        {
+            "class_id": 3,
+            "class_name": "motorcycle",
+            "bbox": [
+                847.8,
+                2206.72,
+                1553.63,
+                3379.04
+            ]
+        },
+        {
+            "class_id": 3,
+            "class_name": "motorcycle",
+            "bbox": [
+                1598.25,
+                2178.32,
+                2141.82,
+                3220.84
+            ]
+        },
+        {
+            "class_id": 3,
+            "class_name": "motorcycle",
+            "bbox": [
+                2693.5,
+                2036.35,
+                3111.31,
+                2798.96
+            ]
+        },
+        {
+            "class_id": 3,
+            "class_name": "motorcycle",
+            "bbox": [
+                2969.34,
+                1979.56,
+                3346.59,
+                2673.21
+            ]
+        },
+        {
+            "class_id": 3,
+            "class_name": "motorcycle",
+            "bbox": [
+                3752.24,
+                1894.37,
+                4174.11,
+                2612.37
+            ]
+        },
+        {
+            "class_id": 5,
+            "class_name": "bus",
+            "bbox": [
+                194.71,
+                900.54,
+                1500.89,
+                1484.67
+            ]
+        },
+        {
+            "class_id": 5,
+            "class_name": "bus",
+            "bbox": [
+                3099.14,
+                888.37,
+                4555.42,
+                1626.64
+            ]
+        },
+        {
+            "class_id": 7,
+            "class_name": "truck",
+            "bbox": [
+                2210.78,
+                920.82,
+                3091.03,
+                1586.08
+            ]
+        },
+        {
+            "class_id": 8,
+            "class_name": "auto_rickshaw",
+            "bbox": [
+                283.95,
+                1659.1,
+                1147.98,
+                2880.09
+            ]
+        },
+        {
+            "class_id": 8,
+            "class_name": "auto_rickshaw",
+            "bbox": [
+                -77.07,
+                1784.85,
+                462.44,
+                3439.89
+            ]
+        },
+        {
+            "class_id": 8,
+            "class_name": "auto_rickshaw",
+            "bbox": [
+                1545.52,
+                1484.67,
+                2093.14,
+                1703.72
+            ]
+        },
+        {
+            "class_id": 8,
+            "class_name": "auto_rickshaw",
+            "bbox": [
+                2936.88,
+                1529.29,
+                3679.22,
+                2214.83
+            ]
+        }
+    ]
+}
