@@ -1,3 +1,4 @@
+@"
 fastapi
 uvicorn[standard]
 python-multipart
@@ -5,3 +6,4 @@ pytest
 httpx
 opencv-python
 numpy
+"@ | Set-Content requirements.txt
