@@ -29,3 +29,15 @@ dist/
 
 # Local IDE settings
 .vscode/
+
+# Demo & video-editing generated media (keep scripts/docs tracked)
+ai-engine/demo/*.mp4
+ai-engine/demo/*.wav
+ai-engine/demo/captures/
+ai-engine/demo/live_ui_video/
+ai-engine/demo/openfilm_project/media/
+ai-engine/video-tools/work/*.mp4
+ai-engine/video-tools/work/*.wav
+ai-engine/video-tools/work/*.jpg
+ai-engine/video-tools/work/ui_video/
+ai-engine/video-tools/work/overlays/

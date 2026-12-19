@@ -1,0 +1,29 @@
+[Script Info]
+Title: NAZAR Final Hackathon Demo
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Arial,38,&H00FFFFFF,&H000000FF,&H000F172A,&H960F172A,-1,0,0,0,100,100,0,0,3,2,0,2,80,80,48,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.50,0:00:08.50,Default,,0,0,0,,Hello everyone, my name is Rabit Mansuri, CSE student specializing in AI & Machine Learning.
+Dialogue: 0,0:00:08.50,0:00:14.80,Default,,0,0,0,,Today I am presenting NAZAR, developed for Road Safety Hackathon 2027.
+Dialogue: 0,0:00:14.80,0:00:24.50,Default,,0,0,0,,Road safety is a major challenge in India—pedestrians, buses, cars, and other vehicles share the same roads.
+Dialogue: 0,0:00:24.50,0:00:34.50,Default,,0,0,0,,Bus stops and busy crossings become risky when many people and vehicles move together.
+Dialogue: 0,0:00:34.50,0:00:40.00,Default,,0,0,0,,To help address this, I developed NAZAR, an AI road-safety monitoring system.
+Dialogue: 0,0:00:40.00,0:00:49.00,Default,,0,0,0,,NAZAR uses traffic video to detect road users such as cars, buses, bikes, and pedestrians.
+Dialogue: 0,0:00:49.00,0:00:57.50,Default,,0,0,0,,It includes three detection modes: COCO, custom Vehicle Detector, and Combined Detector.
+Dialogue: 0,0:00:57.50,0:01:04.50,Default,,0,0,0,,After detection, NAZAR tracks movement across frames and checks object proximity.
+Dialogue: 0,0:01:04.50,0:01:14.00,Default,,0,0,0,,It uses available motion history to identify potential risky situations.
+Dialogue: 0,0:01:14.00,0:01:19.00,Default,,0,0,0,,These risk events are saved in MongoDB and displayed on the dashboard.
+Dialogue: 0,0:01:19.00,0:01:27.50,Default,,0,0,0,,The platform has four main sections: Dashboard, Video Monitoring, Risk Events, and Analytics.
+Dialogue: 0,0:01:27.50,0:01:41.00,Default,,0,0,0,,Users can upload traffic videos, view detection results, inspect risk events, and explore charts.
+Dialogue: 0,0:01:41.00,0:01:51.00,Default,,0,0,0,,My aim is to help traffic authorities understand risky road situations and make better safety decisions.
+Dialogue: 0,0:01:51.00,0:01:59.00,Default,,0,0,0,,Currently NAZAR is a working prototype; more real-world testing is needed to improve accuracy.
+Dialogue: 0,0:01:59.00,0:02:12.00,Default,,0,0,0,,I developed this project independently—from the initial idea to the AI engine and web dashboard.
+Dialogue: 0,0:02:12.00,0:02:19.50,Default,,0,0,0,,I believe NAZAR can be a useful step toward making Indian roads safer. Thank you.

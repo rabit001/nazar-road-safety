@@ -76,14 +76,14 @@ export function Analytics() {
       subtitle="Real-time risk distributions computed from NAZAR API"
     >
       <div className="mb-6 flex items-center justify-between">
-        <span className="text-xs text-slate-400">
+        <span className="text-xs text-slate-500">
           {summary?.prototype_disclaimer ||
             "Prototype image-space risk estimator; not a validated accident-prediction system."}
         </span>
         <button
           type="button"
           onClick={loadAnalytics}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-700"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           Refresh
@@ -102,24 +102,24 @@ export function Analytics() {
       {!loading && !error && totalEvents > 0 && (
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <div className="rounded-xl border border-slate-800/80 bg-[#0f172a] p-4">
-              <div className="text-xs text-slate-400">Total Events (API)</div>
-              <div className="mt-1 text-xl font-semibold text-white">{totalEvents}</div>
+            <div className="rounded-lg border border-slate-200 bg-white shadow-xs p-4">
+              <div className="text-xs text-slate-500">Total Events (API)</div>
+              <div className="mt-1 text-xl font-semibold text-slate-900">{totalEvents}</div>
             </div>
-            <div className="rounded-xl border border-slate-800/80 bg-[#0f172a] p-4">
-              <div className="text-xs text-slate-400">Active</div>
+            <div className="rounded-lg border border-slate-200 bg-white shadow-xs p-4">
+              <div className="text-xs text-slate-500">Active</div>
               <div className="mt-1 text-xl font-semibold text-amber-400">
                 {summary?.by_status?.active ?? 0}
               </div>
             </div>
-            <div className="rounded-xl border border-slate-800/80 bg-[#0f172a] p-4">
-              <div className="text-xs text-slate-400">Resolved</div>
+            <div className="rounded-lg border border-slate-200 bg-white shadow-xs p-4">
+              <div className="text-xs text-slate-500">Resolved</div>
               <div className="mt-1 text-xl font-semibold text-emerald-400">
                 {summary?.by_status?.resolved ?? 0}
               </div>
             </div>
-            <div className="rounded-xl border border-slate-800/80 bg-[#0f172a] p-4">
-              <div className="text-xs text-slate-400">High Risk</div>
+            <div className="rounded-lg border border-slate-200 bg-white shadow-xs p-4">
+              <div className="text-xs text-slate-500">High Risk</div>
               <div className="mt-1 text-xl font-semibold text-red-400">
                 {summary?.by_risk_level?.high ?? 0}
               </div>
@@ -127,8 +127,8 @@ export function Analytics() {
           </div>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div className="rounded-xl border border-slate-800/80 bg-[#0f172a] p-5">
-              <h2 className="mb-4 text-sm font-semibold text-white">
+            <div className="rounded-lg border border-slate-200 bg-white shadow-xs p-5">
+              <h2 className="mb-4 text-sm font-semibold text-slate-900">
                 Risk-Level Distribution (Backend Summary)
               </h2>
               <div className="h-64 w-full">
@@ -154,8 +154,8 @@ export function Analytics() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-800/80 bg-[#0f172a] p-5">
-              <h2 className="mb-4 text-sm font-semibold text-white">
+            <div className="rounded-lg border border-slate-200 bg-white shadow-xs p-5">
+              <h2 className="mb-4 text-sm font-semibold text-slate-900">
                 Event Status Distribution (Backend Summary)
               </h2>
               <div className="h-64 w-full">
@@ -182,9 +182,9 @@ export function Analytics() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-800/80 bg-[#0f172a] p-5">
+          <div className="rounded-lg border border-slate-200 bg-white shadow-xs p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-white">
+              <h2 className="text-sm font-semibold text-slate-900">
                 Event Trends Over Time (Calculated from Event Timestamps)
               </h2>
               {eventsTotal > 200 && (

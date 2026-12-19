@@ -101,26 +101,26 @@ export function RiskEvents() {
       <div className="space-y-6">
         {summary && (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <div className="rounded-xl border border-slate-800/80 bg-[#0f172a] p-4">
-              <div className="text-xs text-slate-400">Total Events</div>
-              <div className="mt-1 text-xl font-semibold text-white">
+            <div className="rounded-lg border border-slate-200 bg-white shadow-xs p-4">
+              <div className="text-xs text-slate-500">Total Events</div>
+              <div className="mt-1 text-xl font-semibold text-slate-900">
                 {summary.total_events}
               </div>
             </div>
-            <div className="rounded-xl border border-slate-800/80 bg-[#0f172a] p-4">
-              <div className="text-xs text-slate-400">High Risk</div>
+            <div className="rounded-lg border border-slate-200 bg-white shadow-xs p-4">
+              <div className="text-xs text-slate-500">High Risk</div>
               <div className="mt-1 text-xl font-semibold text-red-400">
                 {summary.by_risk_level?.high ?? 0}
               </div>
             </div>
-            <div className="rounded-xl border border-slate-800/80 bg-[#0f172a] p-4">
-              <div className="text-xs text-slate-400">Active</div>
+            <div className="rounded-lg border border-slate-200 bg-white shadow-xs p-4">
+              <div className="text-xs text-slate-500">Active</div>
               <div className="mt-1 text-xl font-semibold text-amber-400">
                 {summary.by_status?.active ?? 0}
               </div>
             </div>
-            <div className="rounded-xl border border-slate-800/80 bg-[#0f172a] p-4">
-              <div className="text-xs text-slate-400">Resolved</div>
+            <div className="rounded-lg border border-slate-200 bg-white shadow-xs p-4">
+              <div className="text-xs text-slate-500">Resolved</div>
               <div className="mt-1 text-xl font-semibold text-emerald-400">
                 {summary.by_status?.resolved ?? 0}
               </div>
@@ -128,7 +128,7 @@ export function RiskEvents() {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800/80 bg-[#0f172a] p-4">
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-white shadow-xs p-4">
           <select
             aria-label="Filter by risk level"
             value={riskFilter}
@@ -136,7 +136,7 @@ export function RiskEvents() {
               setRiskFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-lg border border-slate-700 bg-[#0b1220] px-3 py-1.5 text-xs text-slate-200"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-800"
           >
             {RISK_OPTIONS.map((opt) => (
               <option key={opt || "all-risk"} value={opt}>
@@ -152,7 +152,7 @@ export function RiskEvents() {
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-lg border border-slate-700 bg-[#0b1220] px-3 py-1.5 text-xs text-slate-200"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-800"
           >
             {STATUS_OPTIONS.map((opt) => (
               <option key={opt || "all-status"} value={opt}>
@@ -169,7 +169,7 @@ export function RiskEvents() {
                 setStatusFilter("");
                 setPage(1);
               }}
-              className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-700"
+              className="rounded-lg border border-slate-300 bg-slate-100 px-3 py-1.5 text-xs text-slate-800 hover:bg-slate-700"
             >
               Clear Filters
             </button>
@@ -183,10 +183,10 @@ export function RiskEvents() {
         )}
 
         {!loading && !error && events.length > 0 && (
-          <div className="rounded-xl border border-slate-800/80 bg-[#0f172a] p-5">
+          <div className="rounded-lg border border-slate-200 bg-white shadow-xs p-5">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-800 text-xs text-slate-400">
+                <thead className="border-b border-slate-200 text-xs text-slate-500">
                   <tr>
                     <th className="py-2 pr-4">Event ID</th>
                     <th className="py-2 pr-4">Objects</th>
@@ -197,13 +197,13 @@ export function RiskEvents() {
                     <th className="py-2 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60">
+                <tbody className="divide-y divide-slate-100">
                   {events.map((ev) => (
                     <tr key={ev.event_id}>
-                      <td className="py-2.5 pr-4 font-mono text-xs text-slate-300">
+                      <td className="py-2.5 pr-4 font-mono text-xs text-slate-700">
                         {ev.event_id}
                       </td>
-                      <td className="py-2.5 pr-4 text-slate-200">
+                      <td className="py-2.5 pr-4 text-slate-800">
                         {ev.class_a || "object"} #{ev.track_id_a} &amp;{" "}
                         {ev.class_b || "object"} #{ev.track_id_b}
                       </td>
@@ -213,17 +213,17 @@ export function RiskEvents() {
                       <td className="py-2.5 pr-4">
                         <StatusBadge status={ev.state} />
                       </td>
-                      <td className="py-2.5 pr-4 text-xs text-slate-400">
+                      <td className="py-2.5 pr-4 text-xs text-slate-500">
                         {formatTimestamp(ev.start_timestamp)}
                       </td>
-                      <td className="py-2.5 pr-4 text-xs text-slate-400">
+                      <td className="py-2.5 pr-4 text-xs text-slate-500">
                         {formatTimestamp(ev.last_seen_timestamp)}
                       </td>
                       <td className="py-2.5 text-right">
                         <button
                           type="button"
                           onClick={() => handleOpenDetails(ev.event_id)}
-                          className="rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-700"
+                          className="rounded border border-slate-300 bg-slate-100 px-2.5 py-1 text-xs text-slate-800 hover:bg-slate-700"
                         >
                           Details
                         </button>
@@ -234,7 +234,7 @@ export function RiskEvents() {
               </table>
             </div>
 
-            <div className="mt-4 flex items-center justify-between border-t border-slate-800 pt-3 text-xs text-slate-400">
+            <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-3 text-xs text-slate-500">
               <span>
                 Page {page} of {totalPages} ({total} total)
               </span>
@@ -243,7 +243,7 @@ export function RiskEvents() {
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="rounded border border-slate-700 bg-slate-800 px-3 py-1 text-slate-200 disabled:opacity-40"
+                  className="rounded border border-slate-300 bg-slate-100 px-3 py-1 text-slate-800 disabled:opacity-40"
                 >
                   Previous
                 </button>
@@ -251,7 +251,7 @@ export function RiskEvents() {
                   type="button"
                   disabled={page >= totalPages}
                   onClick={() => setPage((p) => p + 1)}
-                  className="rounded border border-slate-700 bg-slate-800 px-3 py-1 text-slate-200 disabled:opacity-40"
+                  className="rounded border border-slate-300 bg-slate-100 px-3 py-1 text-slate-800 disabled:opacity-40"
                 >
                   Next
                 </button>
@@ -261,9 +261,9 @@ export function RiskEvents() {
         )}
 
         {(selectedEvent || detailLoading || detailError) && (
-          <div className="rounded-xl border border-slate-700 bg-[#0f172a] p-5">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h3 className="text-sm font-semibold text-white">
+          <div className="rounded-lg border border-slate-300 bg-white shadow-xs p-5">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+              <h3 className="text-sm font-semibold text-slate-900">
                 Event Details {selectedEvent ? `— ${selectedEvent.event_id}` : ""}
               </h3>
               <button
@@ -272,13 +272,13 @@ export function RiskEvents() {
                   setSelectedEvent(null);
                   setDetailError(null);
                 }}
-                className="text-slate-400 hover:text-white"
+                className="text-slate-500 hover:text-slate-900"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            {detailLoading && <p className="mt-3 text-xs text-slate-400">Loading details...</p>}
+            {detailLoading && <p className="mt-3 text-xs text-slate-500">Loading details...</p>}
             {detailError && <p className="mt-3 text-xs text-red-300">{detailError}</p>}
 
             {selectedEvent && !detailLoading && (
@@ -286,28 +286,28 @@ export function RiskEvents() {
                 <div className="flex flex-wrap items-center gap-3">
                   <RiskBadge level={selectedEvent.risk_level} />
                   <StatusBadge status={selectedEvent.state} />
-                  <span className="text-slate-400">
+                  <span className="text-slate-500">
                     Frames: {selectedEvent.first_frame}–{selectedEvent.last_frame} (
                     {selectedEvent.observation_count} observations)
                   </span>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-slate-400">Update Status:</span>
+                  <span className="text-slate-500">Update Status:</span>
                   {["detected", "active", "resolved"].map((st) => (
                     <button
                       key={st}
                       type="button"
                       disabled={updatingStatus || selectedEvent.state === st}
                       onClick={() => handleStatusChange(selectedEvent.event_id, st)}
-                      className="rounded border border-slate-700 bg-slate-800 px-2.5 py-1 capitalize text-slate-200 hover:bg-slate-700 disabled:opacity-40"
+                      className="rounded border border-slate-300 bg-slate-100 px-2.5 py-1 capitalize text-slate-800 hover:bg-slate-700 disabled:opacity-40"
                     >
                       {st}
                     </button>
                   ))}
                 </div>
 
-                <div className="rounded-lg border border-slate-800 bg-[#0b1220] p-3 text-slate-400">
+                <div className="rounded-lg border border-slate-200 bg-white p-3 text-slate-500">
                   {selectedEvent.prototype_disclaimer}
                 </div>
               </div>

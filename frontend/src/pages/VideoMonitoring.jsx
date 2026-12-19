@@ -194,24 +194,24 @@ export function VideoMonitoring() {
             const dropped = e.dataTransfer.files?.[0];
             if (dropped) handleFileUpload(dropped);
           }}
-          className={`rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
+          className={`rounded-lg border-2 border-dashed p-6 text-center transition-colors ${
             dragActive
               ? "border-sky-400 bg-sky-500/10"
-              : "border-slate-700/80 bg-[#0f172a]"
+              : "border-slate-300 bg-white shadow-xs"
           }`}
         >
-          <UploadCloud className="mx-auto h-8 w-8 text-slate-400" />
-          <p className="mt-2 text-sm font-medium text-white">
+          <UploadCloud className="mx-auto h-8 w-8 text-slate-500" />
+          <p className="mt-2 text-sm font-medium text-slate-900">
             Drag and drop a video file, or browse
           </p>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-slate-500">
             Supported: {ALLOWED_EXTENSIONS.join(", ")} (max 100 MB)
           </p>
 
           <div className="mx-auto mt-4 flex max-w-md flex-col items-center gap-2">
             <label
               htmlFor="detector-select"
-              className="text-xs font-medium text-slate-300"
+              className="text-xs font-medium text-slate-700"
             >
               Detector Model
             </label>
@@ -220,7 +220,7 @@ export function VideoMonitoring() {
               value={detectorType}
               disabled={uploading}
               onChange={(e) => setDetectorType(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-[#0b1220] px-3 py-2 text-xs text-slate-200 disabled:opacity-50"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 disabled:opacity-50"
             >
               <option value="coco">COCO Detector (Default)</option>
               <option value="vehicle">
@@ -257,13 +257,13 @@ export function VideoMonitoring() {
             type="button"
             disabled={uploading}
             onClick={() => fileInputRef.current?.click()}
-            className="mt-4 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-medium text-white hover:bg-slate-700 disabled:opacity-50"
+            className="mt-4 rounded-lg border border-slate-300 bg-slate-100 px-4 py-2 text-xs font-medium text-slate-900 hover:bg-slate-700 disabled:opacity-50"
           >
             {uploading ? `Uploading (${uploadProgress}%)...` : "Select Video"}
           </button>
 
           {uploading && (
-            <div className="mx-auto mt-3 h-1.5 max-w-xs overflow-hidden rounded-full bg-slate-800">
+            <div className="mx-auto mt-3 h-1.5 max-w-xs overflow-hidden rounded-full bg-slate-100">
               <div
                 className="h-full bg-sky-400 transition-all"
                 style={{ width: `${uploadProgress}%` }}
@@ -279,13 +279,13 @@ export function VideoMonitoring() {
         </div>
 
         {activeJob && (
-          <div className="rounded-xl border border-slate-800/80 bg-[#0f172a] p-5">
+          <div className="rounded-lg border border-slate-200 bg-white shadow-xs p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="text-sm font-semibold text-white">
+                <div className="text-sm font-semibold text-slate-900">
                   {activeJob.filename}
                 </div>
-                <div className="font-mono text-xs text-slate-400">
+                <div className="font-mono text-xs text-slate-500">
                   Job ID: {activeJob.job_id}
                   {activeJob.detector_type ? ` • Detector: ${activeJob.detector_type}` : ""}
                 </div>
@@ -306,13 +306,13 @@ export function VideoMonitoring() {
             </div>
 
             <div className="mt-4">
-              <div className="flex justify-between text-xs text-slate-400">
+              <div className="flex justify-between text-xs text-slate-500">
                 <span>
                   Frames: {activeJob.frames_processed} / {activeJob.total_frames}
                 </span>
                 <span>{activeJob.progress_percent}%</span>
               </div>
-              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-800">
+              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
                 <div
                   className="h-full bg-emerald-400 transition-all"
                   style={{ width: `${activeJob.progress_percent}%` }}
@@ -331,10 +331,10 @@ export function VideoMonitoring() {
             )}
 
             {results && (
-              <div className="mt-5 border-t border-slate-800 pt-4">
-                <div className="mb-3 flex items-center justify-between text-xs text-slate-400">
+              <div className="mt-5 border-t border-slate-200 pt-4">
+                <div className="mb-3 flex items-center justify-between text-xs text-slate-500">
                   <span>
-                    Events detected: <strong className="text-white">{results.events_detected}</strong>
+                    Events detected: <strong className="text-slate-900">{results.events_detected}</strong>
                   </span>
                   <span>{results.prototype_disclaimer}</span>
                 </div>
@@ -345,10 +345,10 @@ export function VideoMonitoring() {
                     {results.events.map((ev) => (
                       <div
                         key={ev.event_id}
-                        className="flex items-center justify-between rounded-lg border border-slate-800 bg-[#0b1220] px-3 py-2 text-xs"
+                        className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
                       >
-                        <span className="font-mono text-slate-300">{ev.event_id}</span>
-                        <span className="text-slate-300">
+                        <span className="font-mono text-slate-700">{ev.event_id}</span>
+                        <span className="text-slate-700">
                           {ev.class_a || "object"} #{ev.track_id_a} &amp;{" "}
                           {ev.class_b || "object"} #{ev.track_id_b}
                         </span>
@@ -365,13 +365,13 @@ export function VideoMonitoring() {
           </div>
         )}
 
-        <div className="rounded-xl border border-slate-800/80 bg-[#0f172a] p-5">
+        <div className="rounded-lg border border-slate-200 bg-white shadow-xs p-5">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-white">Job History</h2>
+            <h2 className="text-sm font-semibold text-slate-900">Job History</h2>
             <button
               type="button"
               onClick={loadJobs}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-700"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Refresh
@@ -390,14 +390,14 @@ export function VideoMonitoring() {
                   key={job.job_id}
                   type="button"
                   onClick={() => handleSelectJob(job)}
-                  className="flex w-full items-center justify-between rounded-lg border border-slate-800 bg-[#0b1220] px-4 py-3 text-left text-sm hover:border-slate-700"
+                  className="flex w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-3 text-left text-sm hover:border-slate-300"
                 >
                   <div>
-                    <div className="font-medium text-white">{job.filename}</div>
-                    <div className="font-mono text-xs text-slate-400">{job.job_id}</div>
+                    <div className="font-medium text-slate-900">{job.filename}</div>
+                    <div className="font-mono text-xs text-slate-500">{job.job_id}</div>
                   </div>
                   <div className="flex items-center gap-4">
-                    <span className="text-xs text-slate-400">{job.progress_percent}%</span>
+                    <span className="text-xs text-slate-500">{job.progress_percent}%</span>
                     <StatusBadge status={job.status} />
                   </div>
                 </button>

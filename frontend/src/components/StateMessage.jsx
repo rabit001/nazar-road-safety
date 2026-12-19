@@ -1,13 +1,13 @@
 export function StateMessage({ type = "empty", message }) {
   const styles =
     type === "error"
-      ? "border-red-500/30 bg-red-500/10 text-red-300"
+      ? "border-red-200 bg-red-50 text-red-700"
       : type === "loading"
-      ? "border-slate-700 bg-slate-800/40 text-slate-300"
-      : "border-slate-800 bg-[#0f172a] text-slate-400";
+      ? "border-slate-200 bg-white text-slate-600"
+      : "border-slate-200 bg-white text-slate-500";
 
   return (
-    <div className={`rounded-xl border p-6 text-center text-sm ${styles}`}>
+    <div className={`rounded-lg border p-6 text-center text-sm shadow-xs ${styles}`}>
       {message}
     </div>
   );

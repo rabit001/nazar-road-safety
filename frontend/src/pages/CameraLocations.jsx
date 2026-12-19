@@ -17,13 +17,13 @@ export function CameraLocations() {
         {DEMO_CAMERAS.map((cam) => (
           <div
             key={cam.id}
-            className="rounded-xl border border-slate-800/80 bg-[#0f172a] p-5"
+            className="rounded-lg border border-slate-200 bg-white shadow-xs p-5"
           >
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs text-slate-400">{cam.id}</span>
+              <span className="font-mono text-xs text-slate-500">{cam.id}</span>
               <StatusBadge status={cam.status} />
             </div>
-            <div className="mt-2 text-sm font-medium text-white">{cam.name}</div>
+            <div className="mt-2 text-sm font-medium text-slate-900">{cam.name}</div>
           </div>
         ))}
       </div>
