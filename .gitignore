@@ -15,3 +15,14 @@ venv/
 
 # Dataset and generated output
 ai-engine/data/
+
+# Environment secrets
+.env
+**/.env
+
+# Temporary backups
+*.bak
+
+# Frontend dependencies & build output
+node_modules/
+dist/
