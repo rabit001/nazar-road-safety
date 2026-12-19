@@ -26,3 +26,6 @@ ai-engine/data/
 # Frontend dependencies & build output
 node_modules/
 dist/
+
+# Local IDE settings
+.vscode/
