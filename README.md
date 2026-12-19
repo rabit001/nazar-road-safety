@@ -1,156 +1,339 @@
-# NAZAR — Road Safety Intelligence System
+# NAZAR
 
-NAZAR is an AI-powered road-safety monitoring prototype focused on detecting, tracking, and analyzing potentially dangerous interactions between vehicles and pedestrians in Indian road-scene environments (Road Safety Hackathon 2027 — *Protecting Two-Wheeler Riders and Pedestrians*).
+### Near-miss Analytics and Zone-based Alert Response
 
-> **Prototype Disclaimer:** NAZAR's risk analytics module is a **prototype image-space risk estimator**, not a validated accident-prediction system. All distances and velocities are computed in image-space pixels without camera calibration, and no claims of real-world accident reduction are made.
+**An AI-assisted road-safety monitoring prototype for analysing traffic video and surfacing potentially risky road-user interactions.**
 
----
+NAZAR detects and tracks road users, analyses their image-space movement, and organises potential risk events for review through a web-based dashboard.
 
-## Problem Statement
+| Project information | Details |
+|---|---|
+| Hackathon theme | Protecting Two-Wheeler Riders and Pedestrians |
+| Development stage | Working software prototype |
+| Project ownership | Individually developed |
+| Developer | Rabit Mansuri |
+| Primary workflow | Video analysis, object tracking, risk-event review |
 
-At busy bus stops and urban junctions, pedestrians, two-wheelers, three-wheelers, and heavy vehicles interact in dense, unstructured traffic. Large vehicles can obstruct visibility, creating near-miss risks that traditional static cameras do not automatically surface or quantify.
-
-## Proposed Solution
-
-NAZAR processes traffic video through a modular pipeline:
-
-`Video Input → Frame Extraction → Object Detection → ByteTrack Tracking → Movement & Trajectory Analysis → Proximity / TTC / Conflict Analysis → Risk Event Management → MongoDB Persistence → FastAPI + React Dashboard`
-
----
-
-## Key Features
-
-- **Three Explicit Detector Modes:** `coco` (default), `vehicle` (7-class Indian traffic), and `combined` (8-class vehicles + pedestrians).
-- **Persistent Multi-Object Tracking:** Ultralytics `BYTETracker` with configurable track history, center-point tracking, `new`/`active`/`lost` states, and expiration cleanup.
-- **Movement & Trajectory Estimation:** Pixel displacement, timestamp-guarded pixel velocity, movement direction, stationary detection, and sudden direction-change detection.
-- **Prototype Near-Miss Risk Analytics:** Image-space proximity, trajectory segment intersection, relative-motion Time-to-Collision (TTC) with explicit `unavailable`/`unknown` states, and per-pair cooldown suppression.
-- **Event Lifecycle & MongoDB Persistence:** `detected`/`active`/`resolved` states, lightweight frame evidence references (no video blobs in MongoDB), filtering, pagination, and summary aggregation.
-- **React Monitoring Dashboard:** Dark-themed UI with live API/DB health badges, video upload & job polling, risk event management, and real-data analytics.
+> **Prototype boundary:** NAZAR's risk analytics are image-space estimates, not validated accident predictions. Distances and velocities are calculated in pixels without camera calibration. The prototype has not demonstrated a measured reduction in crashes or injuries.
 
 ---
 
-## Detector Modes & Canonical Class IDs
+## Contents
 
-NAZAR's `CombinedDetector` runs two **separately trained** YOLOv8s models at inference time without merging or modifying either checkpoint:
-
-1. **COCO Detector (`detector_type=coco`, default):** Standard YOLOv8s COCO classes (`person`, `bicycle`, `car`, `motorcycle`, `bus`, `truck`).
-2. **NAZAR Vehicle Detector (`detector_type=vehicle`):** 7-class vehicle-only model trained on UVH-26 (5K subset). Does **not** provide pedestrian detection.
-3. **NAZAR Combined Detector (`detector_type=combined`):** Runs `VehicleDetector` (`0–6`) and the IDD-trained pedestrian model (`7`) independently at inference time:
-
-| Class ID | Class Name | Source Model |
-| :---: | :--- | :--- |
-| `0` | `car` | Vehicle YOLOv8s (UVH-26 5K) |
-| `1` | `bus` | Vehicle YOLOv8s (UVH-26 5K) |
-| `2` | `truck` | Vehicle YOLOv8s (UVH-26 5K) |
-| `3` | `three_wheeler` | Vehicle YOLOv8s (UVH-26 5K) |
-| `4` | `two_wheeler` | Vehicle YOLOv8s (UVH-26 5K) |
-| `5` | `bicycle` | Vehicle YOLOv8s (UVH-26 5K) |
-| `6` | `other_vehicle` | Vehicle YOLOv8s (UVH-26 5K) |
-| `7` | `pedestrian` | Pedestrian YOLOv8s (IDD Pilot) |
+- [Hackathon Submission](#hackathon-submission)
+- [1. Theme and Problem](#1-theme-and-problem)
+- [2. Solution Overview](#2-solution-overview)
+- [3. System Workflow and Architecture](#3-system-workflow-and-architecture)
+- [4. Setup and Run](#4-setup-and-run)
+- [5. Data, Models, and Components](#5-data-models-and-components)
+- [6. Results, Tests, and Limitations](#6-results-tests-and-current-limitations)
+- [7. Demo and Pitch](#7-demo-and-pitch)
+- [8. Individual Contribution](#8-individual-contribution)
+- [Repository Structure](#repository-structure)
+- [Further Technical Notes](#further-technical-notes)
+- [Technical Documentation](#technical-documentation)
 
 ---
 
-## Technology Stack
+## Hackathon Submission
 
-- **AI Engine & Backend:** Python 3.12, Ultralytics YOLOv8s, OpenCV, NumPy, FastAPI, Pydantic, PyMongo, Pytest
-- **Database:** MongoDB Atlas (with `InMemoryRiskEventRepository` / `InMemoryVideoJobRepository` fallbacks)
-- **Frontend:** React 18, Vite 6, Tailwind CSS v4, React Router, Axios, Recharts, Lucide React
+| Submission item | Link / status |
+|---|---|
+| Idea Submission (Card 01) | Available in the [Google Drive submission folder](https://drive.google.com/drive/folders/14GR_WPBmw7mL7BrCiaX8rmEJmaHU17e7?usp=sharing) |
+| Proof of Concept repository ZIP (Card 02) | [Google Drive submission folder](https://drive.google.com/drive/folders/14GR_WPBmw7mL7BrCiaX8rmEJmaHU17e7?usp=sharing) |
+| Final working demo (Card 03) | [Watch demo video](https://drive.google.com/file/d/1t-7GNXuqfaNKyXDzyJ7sO-Iq2_MVn7Wg/view?usp=sharing) |
+| Pitch deck (Card 04) | [View pitch deck PDF](https://drive.google.com/file/d/1lC_myhmKfUcC4QvcU1vgyts7zbTobgos/view?usp=sharing) |
+
+The final demo video is **1 minute 58 seconds (118 seconds)**, within the two-minute limit. The Drive folder is the central location for the submission files.
+
+---
+
+## Proof of Concept (PoC)
+
+## 1. Theme and Problem
+
+NAZAR addresses the **Protecting Two-Wheeler Riders and Pedestrians** theme.
+
+At busy bus stops, junctions, and other dense urban road locations, pedestrians and two-wheelers share limited road space with three-wheelers, buses, trucks, and other vehicles. Large vehicles, congestion, and occlusion can make vulnerable road users harder to observe. Conventional CCTV footage is largely passive; manually reviewing long recordings to identify potentially dangerous interactions is time-consuming.
+
+NAZAR is designed to help turn traffic video into structured detection, tracking, and risk-event information that can be reviewed by a human operator.
+
+## 2. Solution Overview
+
+NAZAR is a video-based road-scene monitoring prototype for traffic-safety teams, researchers, and future pilot operators.
+
+It provides:
+- Vehicle and pedestrian detection through selectable detector modes.
+- Multi-object tracking to maintain object identities across video frames.
+- Movement and trajectory analysis.
+- Prototype proximity, trajectory-conflict, and relative-motion TTC indicators.
+- Risk-event lifecycle management and persistent storage.
+- A web dashboard for uploading videos, monitoring processing jobs, and reviewing events.
+
+NAZAR is a decision-support prototype. It does not autonomously control traffic, issue certified safety warnings, or establish that a crash will occur.
+
+## 3. System Workflow and Architecture
+
+### Processing pipeline
+
+`Video Input → Frame Extraction → Object Detection → ByteTrack Tracking → Movement & Trajectory Analysis → Proximity / TTC / Conflict Analysis → Risk Event Management → MongoDB Persistence → FastAPI → React Dashboard`
+
+### Main components
+
+| Component | Responsibility |
+|---|---|
+| YOLOv8s detectors | Detect road users in video frames |
+| ByteTrack | Associate detections across frames and maintain track identities |
+| Movement and trajectory analysis | Estimate image-space displacement, direction, and pixel velocity |
+| Risk analytics | Calculate image-space proximity and trajectory/TTC indicators |
+| FastAPI backend | Expose health, event, upload, and video-job APIs |
+| MongoDB layer | Persist risk events and video-job records when configured |
+| React dashboard | Provide video upload, job progress, event review, and analytics views |
+
+### Detector modes
+
+- `coco`: standard COCO detector; default mode.
+- `vehicle`: seven-class vehicle detector trained using a 5K subset of UVH-26. This mode does not detect pedestrians.
+- `combined`: runs the vehicle detector and the separately trained IDD pedestrian detector independently at inference time.
+
+The combined detector uses these canonical class IDs:
+
+| ID | Class | Model source |
+|---:|---|---|
+| 0 | car | UVH-26 vehicle model |
+| 1 | bus | UVH-26 vehicle model |
+| 2 | truck | UVH-26 vehicle model |
+| 3 | three_wheeler | UVH-26 vehicle model |
+| 4 | two_wheeler | UVH-26 vehicle model |
+| 5 | bicycle | UVH-26 vehicle model |
+| 6 | other_vehicle | UVH-26 vehicle model |
+| 7 | pedestrian | IDD pedestrian pilot model |
+
+The models are separately trained checkpoints; the combined mode runs both models at inference time rather than merging their weights.
+
+## 4. Setup and Run
+
+### Requirements
+
+- Windows, macOS, or Linux
+- Python **3.12** (recommended project runtime)
+- Node.js LTS and npm
+- Git
+- MongoDB (optional for a local demonstration; an in-memory fallback is available)
+- Custom `.pt` checkpoints for the `vehicle` and `combined` detector modes
+
+### 4.1 Clone the repository
+
+```powershell
+git clone https://github.com/rabit001/nazar-road-safety.git
+cd nazar-road-safety
+```
+
+### 4.2 Configure and install the backend
+
+Run these commands from the repository root in PowerShell:
+
+```powershell
+cd ai-engine
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+Copy-Item .env.example .env
+```
+
+If PowerShell blocks virtual-environment activation, use the interpreter directly:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+### 4.3 Configure backend environment variables
+
+Edit `ai-engine/.env`:
+
+| Variable | Purpose |
+|---|---|
+| `NAZAR_MONGODB_URI` | MongoDB connection URI. Leave unset to use the in-memory fallback. |
+| `NAZAR_MONGODB_DB` | Database name; default: `nazar`. |
+| `NAZAR_MONGODB_COLLECTION` | Risk-event collection; default: `risk_events`. |
+| `NAZAR_MONGODB_JOB_COLLECTION` | Video-job collection; default: `video_jobs`. |
+| `NAZAR_MONGODB_TIMEOUT_MS` | MongoDB server-selection timeout; default: `2000`. |
+| `NAZAR_VEHICLE_MODEL_PATH` | Absolute local path to the seven-class vehicle `.pt` checkpoint. |
+| `NAZAR_PEDESTRIAN_MODEL_PATH` | Absolute local path to the one-class pedestrian `.pt` checkpoint. |
+
+The example file leaves `NAZAR_MONGODB_URI` commented out by default, so a basic local run uses in-memory repositories. To enable persistent event and video-job storage, uncomment the URI and set it to a reachable MongoDB instance. Replace model-path placeholders with paths that exist on the machine running the backend. Do not commit `.env`, database credentials, or private connection strings.
+
+### 4.4 Obtain and configure model checkpoints
+
+The custom trained checkpoints are **not stored in this Git repository**. They are large binary artifacts and must be supplied separately to run the custom detector modes. The repository documents the expected environment-variable interface, but does not currently provide a verified public checkpoint download URL.
+
+- Vehicle detector: trained seven-class UVH-26 checkpoint.
+- Pedestrian detector: one-class IDD pedestrian pilot checkpoint.
+- Set `NAZAR_VEHICLE_MODEL_PATH` and `NAZAR_PEDESTRIAN_MODEL_PATH` to the corresponding absolute paths in `ai-engine/.env`.
+- The `coco` detector mode is the default; custom `vehicle` and `combined` modes require their respective checkpoint files.
+- If checkpoint files are not included in the separately shared PoC ZIP, request the matching files from the project author. Do not substitute unrelated weights and assume equivalent results.
+
+### 4.5 Configure and install the frontend
+
+Open a second PowerShell terminal from the repository root:
+
+```powershell
+cd frontend
+Copy-Item .env.example .env
+npm ci
+```
+
+The frontend environment variable is:
+
+- `VITE_API_BASE_URL` — backend base URL; default: `http://localhost:8000`.
+
+### 4.6 Run the application
+
+**Terminal 1 — backend**, from `ai-engine`:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+**Terminal 2 — frontend**, from `frontend`:
+
+```powershell
+npm run dev -- --host 127.0.0.1 --port 5173
+```
+
+Open the local URL printed by Vite (normally `http://127.0.0.1:5173`). The dashboard communicates with the backend using `VITE_API_BASE_URL`.
+
+### 4.7 Verify the local setup
+
+- Open `http://127.0.0.1:8000/api/health` and confirm that the API responds.
+- Open the frontend URL and confirm that the dashboard loads.
+- Upload a permitted local traffic video in a supported format (`.mp4`, `.avi`, `.mov`, or `.mkv`).
+- Select `coco` for the default detector, or select a custom mode only after configuring the required checkpoint files.
+- Check the video-job status and results in the dashboard/API.
+
+**Sample input data:** The public Git repository does not currently contain a ready-to-run sample traffic video or the original training datasets. For a reproducible smoke test, provide your own short, legally usable traffic clip in a supported format. Do not upload private CCTV footage or identifiable personal data without the necessary permissions. The demo recording linked below is a presentation artifact, not a downloadable test fixture.
+
+**MongoDB:** MongoDB is optional for a basic local run. If using persistence, configure a valid `NAZAR_MONGODB_URI` in `ai-engine/.env` and ensure the database is reachable before starting the backend.
+### Main API routes
+
+| Method and route | Purpose |
+|---|---|
+| `GET /` | Service metadata |
+| `GET /api/health` | API and database health |
+| `GET /api/events` | Filtered, paginated risk events |
+| `GET /api/events/summary` | Aggregate event counts |
+| `GET /api/events/{event_id}` | Event details |
+| `PATCH /api/events/{event_id}/status` | Update event lifecycle status |
+| `POST /api/videos/upload?detector_type=coco|vehicle|combined` | Upload a video for processing |
+| `GET /api/videos/jobs` | List video jobs |
+| `GET /api/videos/jobs/{job_id}` | Read job status and progress |
+| `GET /api/videos/jobs/{job_id}/results` | Read completed job results |
+| `POST /api/videos/jobs/{job_id}/retry` | Retry a failed job |
+
+Supported upload extensions are `.mp4`, `.avi`, `.mov`, and `.mkv`; the configured upload-size limit is 100 MB.
+
+## 5. Data, Models, and Components
+
+### Datasets
+
+- **UVH-26:** Used to train the seven-class vehicle detector on a 5K subset. The dataset is released under CC BY 4.0; attribution is required. Dataset and model details: [UVH-26 on Hugging Face](https://huggingface.co/datasets/iisc-aim/UVH-26).
+- **India Driving Dataset (IDD):** Used for the pedestrian pilot model. The IDD detection data is subject to IIIT Hyderabad's academic/non-commercial EULA. Commercial use requires permission under the applicable terms. [IDD official website](https://idd.insaan.iiit.ac.in/).
+- **COCO:** Used by the standard COCO detector mode.
+
+Raw and processed training datasets and custom model weights are maintained outside the Git repository. The repository contains training/evaluation scripts, not a self-contained copy of the datasets or trained binary checkpoints. A reviewer needs separately supplied checkpoint files to reproduce the custom vehicle and combined detector modes. The PoC ZIP should therefore include the permitted model artifacts where redistribution is allowed, or provide clear retrieval instructions and the required access route. Do not redistribute IDD-derived data or weights beyond the applicable academic/non-commercial terms.
+
+### Software components
+
+Python, Ultralytics YOLOv8s, OpenCV, NumPy, FastAPI, Pydantic, PyMongo, Pytest, React, Vite, Tailwind CSS, React Router, Axios, Recharts, and Lucide React.
+
+### Cost and deployment assumptions
+
+This submission is a software prototype and does not include a purchased camera, edge device, or a field installation. No verified bill of materials or vendor quotation has been established, so a deployment cost is **not claimed**. A real pilot would need a compatible video source or CCTV feed, compute sized for the chosen models, storage/network capacity, and deployment/maintenance effort. These costs must be estimated with local hardware and infrastructure quotations before adoption.
+
+### Licensing note
+
+Ultralytics is distributed under AGPL-3.0, with separate licensing implications for proprietary or commercial network deployment. Review the applicable Ultralytics terms and obtain any required commercial licence before such deployment.
+
+## 6. Results, Tests, and Current Limitations
+
+### Recorded engineering and prototype results
+
+The following figures are from documented development tests and prototype runs. They are not field-validated road-safety outcomes.
+
+| Validation | Recorded result |
+|---|---|
+| Backend CPU test suite (documented run) | 86 passed |
+| Real-video run: `video95.MOV`, M10.8 | 420 source frames; 4,312 tracked vehicle detections; 34 unique track IDs |
+| Risk-event output in that run | 705 events: 515 low, 51 medium, 70 high, 69 unknown |
+| Pedestrian detections in that video | 0; the clip was vehicle-only and does not validate pedestrian performance |
+| Independent IDD validation run, M10.9A | 500 images; 860 ground-truth pedestrians; 190 predicted pedestrians; 1,363 predicted vehicles |
+| Average processing time in that image-level run | 44.4 ms per image on GPU |
+| Browser upload run, M11.1 | API returned 202 Accepted; 300 of 420 frames processed; job completed |
+
+### Test commands
+
+Backend CPU tests:
+
+```powershell
+cd ai-engine
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+Frontend production build:
+
+```powershell
+cd frontend
+npm run build
+```
+
+### Known limitations and failure conditions
+
+- Risk distances and velocities are image-space pixel estimates. Without camera calibration, they are not real-world distances or speeds.
+- TTC and risk labels are heuristic indicators; they are not validated crash predictions.
+- The continuous real-video example cited above contains vehicles only. It does not establish pedestrian detection performance on continuous road footage.
+- The IDD pedestrian model is a pilot model and has limitations, particularly for small or distant pedestrians.
+- The frontend Camera Locations view uses labelled demo data, not connected live camera feeds.
+- The default video-processing configuration caps processing at 300 frames per upload; the cited 420-frame upload therefore processed 300 frames.
+- A failed-job retry was covered by backend API tests but was not triggered in the cited live browser run.
+- A field pilot, calibrated camera geometry, broader pedestrian-containing video validation, and independent safety evaluation are still required.
+
+## 7. Demo and Pitch
+
+- **Working product demonstration:** [Watch the final 1:58 demo video](https://drive.google.com/file/d/1t-7GNXuqfaNKyXDzyJ7sO-Iq2_MVn7Wg/view?usp=sharing)
+- **Pitch deck:** [Open the NAZAR pitch deck PDF](https://drive.google.com/file/d/1lC_myhmKfUcC4QvcU1vgyts7zbTobgos/view?usp=sharing)
+- **Submission folder:** [Open the Google Drive folder](https://drive.google.com/drive/folders/14GR_WPBmw7mL7BrCiaX8rmEJmaHU17e7?usp=sharing)
+- **Source repository:** [rabit001/nazar-road-safety](https://github.com/rabit001/nazar-road-safety)
+
+The Drive folder is intended to contain the submission documents and the repository ZIP for the PoC. Evaluator access should be checked by opening each shared link in a private/incognito browser window.
+
+## 8. Individual Contribution
+
+**NAZAR is an individually developed project.**
+
+**Rabit Mansuri — Individual Developer**
+
+The project was independently conceptualized, designed, implemented, tested, and documented by Rabit Mansuri. Individual work covered the AI detection and tracking pipeline, vehicle and pedestrian model integration, movement and risk analytics, FastAPI backend, MongoDB integration, React dashboard, testing, technical documentation, and hackathon submission materials.
 
 ---
 
 ## Repository Structure
 
-- `ai-engine/` — Detection, tracking, movement/risk analytics, pipeline, MongoDB layer, FastAPI app, and CPU tests
-- `frontend/` — React monitoring dashboard
-- `ai-engine/docs/` — Technical documentation (`VEHICLE_DETECTOR.md`, `PEDESTRIAN_DATASET_AUDIT.md`)
-- `ai-engine/scripts/` — Dataset audit tooling (`audit_pedestrian_dataset.py`)
+- `ai-engine/` — Detection, tracking, movement/risk analytics, processing pipeline, MongoDB layer, FastAPI application, and CPU tests.
+- `frontend/` — React monitoring dashboard.
+- `ai-engine/docs/` — Technical documentation and dataset/model audits.
+- `ai-engine/scripts/` — Dataset audit tooling.
 
----
+## Technical Documentation
 
-## Setup & Startup
+- [System architecture](docs/architecture.md)
+- [Datasets, attribution, and software references](docs/references.md)
+- [Testing and validation guide](docs/testing.md)
 
-### 1. Environment Variables
+## Further Technical Notes
 
-Copy `ai-engine/.env.example` to `ai-engine/.env` and `frontend/.env.example` to `frontend/.env`:
+NAZAR stores risk-event records and lightweight frame-evidence references; video blobs are not stored in MongoDB. The backend supports MongoDB repositories and in-memory fallbacks. Video-job records persist when MongoDB is configured, but interrupted jobs are not automatically resumed after a backend restart.
 
-- **Backend (`ai-engine/.env`):**
-  - `NAZAR_MONGODB_URI` — MongoDB Atlas connection string (leave unset for in-memory fallback)
-  - `NAZAR_MONGODB_DB` — Database name (default: `nazar`)
-  - `NAZAR_MONGODB_COLLECTION` — Collection name (default: `risk_events`)
-  - `NAZAR_MONGODB_TIMEOUT_MS` — Server selection timeout in ms (default: `2000`)
-  - `NAZAR_VEHICLE_MODEL_PATH` — Local path to 7-class vehicle `best.pt`
-  - `NAZAR_PEDESTRIAN_MODEL_PATH` — Local path to 1-class pedestrian `best.pt`
-- **Frontend (`frontend/.env`):**
-  - `VITE_API_BASE_URL` — Backend URL (default: `http://localhost:8000`)
-
-### 2. Backend Startup (`ai-engine/`)
-
-```powershell
-cd ai-engine
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
-
-### 3. Frontend Startup (`frontend/`)
-
-```powershell
-cd frontend
-npm install
-npm run dev -- --host 127.0.0.1 --port 5173
-```
-
----
-
-## API Endpoint Overview
-
-- `GET /` — Service metadata
-- `GET /api/health` — API health and MongoDB connectivity (`connected` / `unavailable`)
-- `GET /api/events` — Paginated, filtered risk events (`start_timestamp`, `end_timestamp`, `risk_level`, `status`, `object_class`, `page`, `page_size`)
-- `GET /api/events/summary` — Aggregate counts by risk level, status, and object class
-- `GET /api/events/{event_id}` — Full event details
-- `PATCH /api/events/{event_id}/status` — Update event status (`detected`, `active`, `resolved`)
-- `POST /api/videos/upload?detector_type=coco|vehicle|combined` — Upload video (`.mp4`, `.avi`, `.mov`, `.mkv`, max 100 MB) for background processing
-- `GET /api/videos/jobs` — Paginated video job history
-- `GET /api/videos/jobs/{job_id}` — Job status and progress
-- `GET /api/videos/jobs/{job_id}/results` — Completed job summary and detected risk events
-- `POST /api/videos/jobs/{job_id}/retry` — Retry a failed job
-
----
-
-## Testing & Build
-
-```powershell
-# Backend CPU test suite (mocked model/DB tests + unit/integration tests)
-cd ai-engine
-.\.venv\Scripts\python.exe -m pytest -q
-
-# Frontend production build
-cd frontend
-npm run build
-```
-
----
-
-## Verified Metrics & Validation Summary
-
-- **Backend CPU Test Suite:** **86 passed** (latest complete CPU suite covering tracking, movement, risk, event management, repository, pipeline, video API, and mocked/API integration).
-- **Real Video Validation (`M10.8`, `video95.MOV`, `CombinedDetector`):** `420` frames processed, `4,312` tracked vehicle detections, `0` pedestrian detections (vehicle-only clip), `34` unique track IDs, `705` risk events (`unknown: 69`, `low: 515`, `medium: 51`, `high: 70`), `MongoRiskEventRepository` verified.
-- **Independent Image-Level Validation (`M10.9A`, IDD `val`, `CombinedDetector`):** `500` independent images processed, `860` ground-truth pedestrians, `190` predicted pedestrians, `1,363` predicted vehicles, `44.4 ms` avg processing time/image (GPU).
-- **Live Browser Upload (`M11.1`, `video95.MOV`, `coco`):** `POST /api/videos/upload?detector_type=coco` → `202 Accepted`, `300 / 420` frames processed (default `max_frames_to_process=300`), job reached `completed` (`100%`) with `0` console errors.
-
----
-
-## Dataset Attribution & Licensing
-
-- **UVH-26 (Vehicle Model):** Used for the 7-class vehicle detector; raw/processed datasets are stored outside Git.
-- **India Driving Dataset (IDD) Detection (`https://idd.insaan.iiit.ac.in/`):** Used for the 1-class pedestrian pilot model under IIIT Hyderabad's academic/non-commercial EULA.
-- **Ultralytics:** Distributed under AGPL-3.0 (commercial licensing required for proprietary/networked commercial deployment).
-
----
-
-## Current Prototype Limitations
-
-- No genuine pedestrian-containing continuous Indian traffic video has been validated yet (`video95.MOV` contains vehicles only).
-- `Camera Locations` in the frontend displays explicitly labelled demo data.
-- Live browser retry of a failed job was not triggered in M11.1 (covered by backend API tests).
-- Default `VideoProcessingConfig` caps processing at `300` frames per upload (`300 / 420` frames processed in M11.1).
-- Risk analytics operate in image-space pixels only and are **not** a validated accident-prediction system.
+For deployment beyond a controlled prototype, complete dataset/model licence review, camera calibration, privacy and retention review, continuous pedestrian-video testing, and a supervised field pilot before relying on risk outputs operationally.
