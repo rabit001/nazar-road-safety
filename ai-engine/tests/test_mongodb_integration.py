@@ -46,7 +46,7 @@ def test_mongo_settings_from_env(monkeypatch):
 
 def test_mocked_mongo_connection_indexes_and_reconnection(monkeypatch):
     collection = MagicMock()
-    db = {"risk_events": collection}
+    db = {"risk_events": collection, "video_jobs": MagicMock()}
     client = MagicMock()
     client.__getitem__.return_value = db
     client.admin.command.return_value = {"ok": 1}

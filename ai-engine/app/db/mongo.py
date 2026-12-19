@@ -19,6 +19,7 @@ class MongoSettings:
     uri: str | None = None
     database: str = "nazar"
     collection: str = "risk_events"
+    job_collection: str = "video_jobs"
     timeout_ms: int = 2000
 
     @classmethod
@@ -40,6 +41,7 @@ class MongoSettings:
             uri=os.getenv("NAZAR_MONGODB_URI") or None,
             database=os.getenv("NAZAR_MONGODB_DB", "nazar"),
             collection=os.getenv("NAZAR_MONGODB_COLLECTION", "risk_events"),
+            job_collection=os.getenv("NAZAR_MONGODB_JOB_COLLECTION", "video_jobs"),
             timeout_ms=timeout_ms,
         )
 
@@ -51,6 +53,7 @@ class MongoConnectionManager:
         self.settings = settings or MongoSettings.from_env()
         self.client: Any | None = None
         self.repository: MongoRiskEventRepository | None = None
+        self.job_repository: MongoVideoJobRepository | None = None
         self.last_error: str | None = None
 
     @property
@@ -78,11 +81,17 @@ class MongoConnectionManager:
             collection = db[self.settings.collection]
             repo = MongoRiskEventRepository(collection)
             repo.ensure_indexes()
+            from app.api.video_repository import MongoVideoJobRepository
+
+            job_repo = MongoVideoJobRepository(db[self.settings.job_collection])
+            job_repo.ensure_indexes()
             self.repository = repo
+            self.job_repository = job_repo
             self.last_error = None
             return repo
         except Exception as exc:
             self.repository = None
+            self.job_repository = None
             self.last_error = type(exc).__name__
             return None
 
@@ -107,6 +116,7 @@ class MongoConnectionManager:
                 pass
         self.client = None
         self.repository = None
+        self.job_repository = None
 
 
 _mongo_manager = MongoConnectionManager()

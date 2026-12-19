@@ -46,7 +46,8 @@ def test_vehicle_classes_and_coco_preserved():
     assert VEHICLE_CLASSES[4] == "two_wheeler"
 
 
-def test_invalid_model_paths_and_config_raise(tmp_path):
+def test_invalid_model_paths_and_config_raise(tmp_path, monkeypatch):
+    monkeypatch.delenv("NAZAR_VEHICLE_MODEL_PATH", raising=False)
     with pytest.raises(ValueError, match="not configured"):
         VehicleDetectorConfig().resolve_model_path()
 

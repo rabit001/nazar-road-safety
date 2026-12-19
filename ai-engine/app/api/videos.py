@@ -5,6 +5,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, Qu
 from app.analytics.event_repository import DatabaseUnavailableError, RiskEventRepository
 from app.api.events import get_event_repository
 from app.api.video_jobs import VideoJobManager
+from app.api.video_repository import InMemoryVideoJobRepository
 from app.api.video_schemas import (
     VideoJobListResponse,
     VideoJobResultsResponse,
@@ -12,6 +13,7 @@ from app.api.video_schemas import (
     VideoJobStatusResponse,
     VideoUploadResponse,
 )
+from app.db.mongo import get_mongo_manager
 from app.detection import COMBINED_CLASSES, create_detector
 from app.pipeline.traffic_pipeline import TrafficAnalyticsPipeline
 from app.tracking import ByteTrackTracker, TrackingConfig
@@ -21,10 +23,22 @@ router = APIRouter(
     tags=["Video Processing"],
 )
 
-_default_job_manager = VideoJobManager()
+_default_job_manager = VideoJobManager(repository=InMemoryVideoJobRepository())
+_mongo_job_manager: VideoJobManager | None = None
 
 
 def get_video_job_manager() -> VideoJobManager:
+    global _mongo_job_manager
+    manager = get_mongo_manager()
+    if manager.is_configured:
+        if manager.job_repository is None:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Video job database is unavailable",
+            )
+        if _mongo_job_manager is None or _mongo_job_manager.repository is not manager.job_repository:
+            _mongo_job_manager = VideoJobManager(repository=manager.job_repository)
+        return _mongo_job_manager
     return _default_job_manager
 
 
