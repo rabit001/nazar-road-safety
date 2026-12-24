@@ -43,6 +43,7 @@ class TrafficAnalyticsPipeline:
         self.conflict_analyzer = conflict_analyzer or ConflictAnalyzer()
         self.event_manager = event_manager or RiskEventManager()
         self.repository = repository
+        self._pending_persist_ids: list[str] = []
         self.config = config or PipelineConfig()
 
     def _obtain_detections(
@@ -102,7 +103,14 @@ class TrafficAnalyticsPipeline:
         persisted_ids: list[str] = []
         persistence_error: str | None = None
         if self.repository is not None and self.config.persist_events:
-            for managed in managed_events:
+            for dirty_ev in self.event_manager.get_last_dirty_events():
+                if dirty_ev.event_id not in self._pending_persist_ids:
+                    self._pending_persist_ids.append(dirty_ev.event_id)
+            still_pending: list[str] = []
+            for idx, eid in enumerate(self._pending_persist_ids):
+                managed = self.event_manager.get_event(eid)
+                if managed is None:
+                    continue
                 try:
                     self.repository.save_event(managed)
                     persisted_ids.append(managed.event_id)
@@ -110,7 +118,9 @@ class TrafficAnalyticsPipeline:
                     if self.config.fail_on_repository_error:
                         raise
                     persistence_error = str(exc)
+                    still_pending.extend(self._pending_persist_ids[idx:])
                     break
+            self._pending_persist_ids = still_pending
 
         elapsed_ms = round((time.perf_counter() - start_time) * 1000.0, 3)
         return PipelineResult(

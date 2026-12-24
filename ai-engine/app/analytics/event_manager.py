@@ -98,6 +98,7 @@ class RiskEventManager:
         self.total_events_updated: int = 0
         self.total_events_resolved: int = 0
         self.total_events_evicted: int = 0
+        self._last_dirty_ids: list[str] = []
 
     def _next_event_id(self) -> str:
         self._counter += 1
@@ -116,6 +117,7 @@ class RiskEventManager:
 
         clean_ts = _sanitize_timestamp(timestamp)
         seen_event_ids: set[str] = set()
+        self._last_dirty_ids = []
 
         for raw in risk_events:
             pair_key = (
@@ -151,6 +153,7 @@ class RiskEventManager:
                     for r in self.evidence_manager.get_references(managed.event_id)
                 ]
                 self.total_events_updated += 1
+                self._last_dirty_ids.append(managed.event_id)
                 seen_event_ids.add(managed.event_id)
             else:
                 event_id = self._next_event_id()
@@ -185,6 +188,7 @@ class RiskEventManager:
                 self._events[event_id] = managed
                 self._active_by_pair[pair_key] = event_id
                 self.total_events_created += 1
+                self._last_dirty_ids.append(event_id)
                 seen_event_ids.add(event_id)
 
         self._resolve_stale_events(frame_index, seen_event_ids)
@@ -206,6 +210,7 @@ class RiskEventManager:
                 if managed.state != "resolved":
                     managed.state = "resolved"
                     self.total_events_resolved += 1
+                    self._last_dirty_ids.append(managed.event_id)
                 to_deactivate.append(pair_key)
 
         for pair_key in to_deactivate:
@@ -247,6 +252,13 @@ class RiskEventManager:
 
     def get_all_events(self) -> list[ManagedRiskEvent]:
         return list(self._events.values())
+
+    def get_last_dirty_events(self) -> list[ManagedRiskEvent]:
+        return [
+            self._events[eid]
+            for eid in dict.fromkeys(self._last_dirty_ids)
+            if eid in self._events
+        ]
 
     @property
     def current_retained_events(self) -> int:
