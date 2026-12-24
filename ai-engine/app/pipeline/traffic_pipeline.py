@@ -10,7 +10,10 @@ from app.analytics.event_repository import (
     RiskEventRepository,
 )
 from app.pipeline.pipeline_models import PipelineConfig, PipelineResult
+from app.detection.combined_detector import COMBINED_CLASSES
+from app.detection.vehicle_detector import VEHICLE_CLASSES
 from app.tracking.bytetrack_tracker import ByteTrackTracker
+from app.tracking.tracking_models import TrackingConfig
 from app.tracking.movement_analyzer import MovementAnalyzer
 
 
@@ -28,7 +31,14 @@ class TrafficAnalyticsPipeline:
         config: PipelineConfig | None = None,
     ) -> None:
         self.detector = detector
-        self.tracker = tracker or ByteTrackTracker()
+        if tracker is not None:
+            self.tracker = tracker
+        elif type(detector).__name__ == "CombinedDetector":
+            self.tracker = ByteTrackTracker(config=TrackingConfig(target_classes=COMBINED_CLASSES))
+        elif type(detector).__name__ == "VehicleDetector":
+            self.tracker = ByteTrackTracker(config=TrackingConfig(target_classes=VEHICLE_CLASSES))
+        else:
+            self.tracker = ByteTrackTracker()
         self.movement_analyzer = movement_analyzer or MovementAnalyzer()
         self.conflict_analyzer = conflict_analyzer or ConflictAnalyzer()
         self.event_manager = event_manager or RiskEventManager()

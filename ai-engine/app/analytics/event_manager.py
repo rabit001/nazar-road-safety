@@ -94,6 +94,10 @@ class RiskEventManager:
         self._events: dict[str, ManagedRiskEvent] = {}
         self._active_by_pair: dict[tuple[int, int], str] = {}
         self._counter = 0
+        self.total_events_created: int = 0
+        self.total_events_updated: int = 0
+        self.total_events_resolved: int = 0
+        self.total_events_evicted: int = 0
 
     def _next_event_id(self) -> str:
         self._counter += 1
@@ -146,6 +150,7 @@ class RiskEventManager:
                     r.to_dict()
                     for r in self.evidence_manager.get_references(managed.event_id)
                 ]
+                self.total_events_updated += 1
                 seen_event_ids.add(managed.event_id)
             else:
                 event_id = self._next_event_id()
@@ -179,6 +184,7 @@ class RiskEventManager:
                 )
                 self._events[event_id] = managed
                 self._active_by_pair[pair_key] = event_id
+                self.total_events_created += 1
                 seen_event_ids.add(event_id)
 
         self._resolve_stale_events(frame_index, seen_event_ids)
@@ -197,7 +203,9 @@ class RiskEventManager:
                 to_deactivate.append(pair_key)
                 continue
             if (frame_index - managed.last_frame) >= self.config.resolve_after_missed_frames:
-                managed.state = "resolved"
+                if managed.state != "resolved":
+                    managed.state = "resolved"
+                    self.total_events_resolved += 1
                 to_deactivate.append(pair_key)
 
         for pair_key in to_deactivate:
@@ -213,7 +221,8 @@ class RiskEventManager:
                 and (current_ts - ev.last_seen_timestamp) > self.config.retention_seconds
             ]
             for eid in expired:
-                self._events.pop(eid, None)
+                if self._events.pop(eid, None) is not None:
+                    self.total_events_evicted += 1
                 self.evidence_manager.remove_event(eid)
 
         if len(self._events) > self.config.max_retained_events:
@@ -222,7 +231,8 @@ class RiskEventManager:
                 eid for eid, ev in self._events.items() if ev.state == "resolved"
             ]
             for eid in resolved_ids[:excess]:
-                self._events.pop(eid, None)
+                if self._events.pop(eid, None) is not None:
+                    self.total_events_evicted += 1
                 self.evidence_manager.remove_event(eid)
 
     def get_event(self, event_id: str) -> ManagedRiskEvent | None:
@@ -237,6 +247,29 @@ class RiskEventManager:
 
     def get_all_events(self) -> list[ManagedRiskEvent]:
         return list(self._events.values())
+
+    @property
+    def current_retained_events(self) -> int:
+        return len(self._events)
+
+    @property
+    def active_events(self) -> int:
+        return len(self.get_active_events())
+
+    @property
+    def resolved_events(self) -> int:
+        return sum(1 for ev in self._events.values() if ev.state == "resolved")
+
+    def get_lifecycle_metrics(self) -> dict[str, int]:
+        return {
+            "total_events_created": self.total_events_created,
+            "total_events_updated": self.total_events_updated,
+            "total_events_resolved": self.total_events_resolved,
+            "total_events_evicted": self.total_events_evicted,
+            "current_retained_events": self.current_retained_events,
+            "active_events": self.active_events,
+            "resolved_events": self.resolved_events,
+        }
 
     def clear(self) -> None:
         self._events.clear()

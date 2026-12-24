@@ -132,6 +132,7 @@ class ByteTrackTracker:
             raise ValueError("frame_index must be non-negative")
 
         filtered = self._validate_and_filter_detections(detections)
+        class_name_by_id = {d["class_id"]: d["class_name"] for d in filtered}
         adapter = _DetectionResultsAdapter.from_detections(filtered)
         raw_tracks = self._tracker.update(adapter, img=frame)
 
@@ -144,7 +145,9 @@ class ByteTrackTracker:
                 {
                     "track_id": int(track_id),
                     "class_id": cid,
-                    "class_name": self.config.target_classes.get(cid, str(cid)),
+                    "class_name": class_name_by_id.get(
+                        cid, self.config.target_classes.get(cid, str(cid))
+                    ),
                     "confidence": float(score),
                     "bbox": [float(x1), float(y1), float(x2), float(y2)],
                 }
