@@ -27,7 +27,7 @@ Or, after the virtual environment exists:
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-The documented complete backend CPU test run recorded **86 passed**. The covered areas include tracking, movement analysis, risk/event management, repositories, pipeline behaviour, video API validation, and mocked/API integration tests. Re-run the command above on the exact checkout being evaluated to obtain a fresh result.
+The P26 verification run recorded **106 passed and 2 warnings** using `pytest tests -q` (7.89 seconds). This is a recorded run on the project checkout at that time, not a claim that CI or a fresh clean-machine run has passed at every later documentation commit. The covered areas include tracking, movement analysis, risk/event management, repositories, pipeline behaviour, video API validation, and mocked/API integration tests. Re-run the command above on the exact checkout being evaluated to obtain a fresh result.
 
 ## 4. Frontend build
 
@@ -59,16 +59,16 @@ For a video smoke test, use a short traffic clip that you are legally permitted 
 
 ## 6. Recorded prototype validation evidence
 
-The root README records these development runs:
+### P26 engineering verification snapshot
 
-| Run | Recorded observation | Interpretation |
-|---|---|---|
-| Backend CPU suite | 86 passed | Historical unit/API test result; rerun locally for current verification |
-| M10.8 real-video run | 420 source frames; 4,312 tracked vehicle detections; 34 track IDs; 705 risk events | Vehicle-focused clip; zero pedestrian detections in this clip does not validate pedestrian performance |
-| M10.9A IDD image-level run | 500 images; 860 ground-truth pedestrians; 190 predicted pedestrians; 1,363 predicted vehicles; 44.4 ms/image on GPU | Image-level pilot evaluation, not continuous-video validation |
-| M11.1 browser upload | 202 Accepted; 300 of 420 frames processed; job completed | Demonstrates configured upload cap behaviour in that run |
+| Check | Recorded result |
+|---|---|
+| Backend CPU test suite (`pytest tests -q`) | 106 passed; 2 warnings; 7.89 seconds |
+| Frontend production build (`npm run build`) | Passed; 2,075 modules transformed; 2.61 seconds |
+| Git synchronization at P26 | `main` and `origin/main` matched at `910fe52000acd9acf32b3a56f010369964473fdb` before subsequent README/technical-documentation-only commits |
+| Existing P23 release candidate ZIP | 30.09 MB; 1,995 files; 0 forbidden files; SHA-256 `9DE6D59539E0BEA4E2A6A44A2E4D04BF80C929BFEBACAA9B241AF29A5C3E411C` |
 
-These figures describe engineering tests and prototype observations. They are not evidence of reduced crashes, calibrated real-world speeds/distances, or validated accident prediction.
+These are recorded engineering verification results, not evidence of reduced crashes, calibrated real-world speeds/distances, or validated accident prediction. The P23 ZIP predates the later documentation updates and must be regenerated and re-verified before final distribution.
 
 ## 7. Known gaps and failure conditions
 
