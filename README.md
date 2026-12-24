@@ -287,7 +287,7 @@ The pedestrian model's validation recall is limited. It should be treated as a p
 | Backend test suite (`pytest tests -q`) | 108 passed; 2 warnings; 8.05 seconds |
 | Frontend production build (`npm ci` + `npm run build`) | Passed; 2,075 modules transformed; 2.36 seconds; 0 npm vulnerabilities |
 | Latest application-code commit (P44) | `1469f0b547a35724912ed60cb79f5ba262d99162` |
-| Latest README documentation commit (P48) | `1f77f7f7d08e9f6973619b92e0b50fce7c5bbf69` (`main` == `origin/main` at P48) |
+| README documentation history | P48 added the optimized-release verification details; P50 corrected release and commit references. |
 | Optimized release candidate ZIP (P43) | `NAZAR_P43_Optimized_Release_Candidate.zip`; 147 files; 221,627 bytes; SHA-256 `66D85CA8B371809B931F26260E43F9BDCD7F794C82FA107315381C4511D7070E` |
 
 The original P30 release remains historical, and P43 is the optimized release candidate.
@@ -337,7 +337,7 @@ npm run build
 - **Submission folder:** [Open the Google Drive folder](https://drive.google.com/drive/folders/14GR_WPBmw7mL7BrCiaX8rmEJmaHU17e7?usp=sharing)
 - **Source repository:** [rabit001/nazar-road-safety](https://github.com/rabit001/nazar-road-safety)
 
-The Drive folder is intended to contain the submission documents and the repository ZIP for the PoC. Evaluator access should be checked by opening each shared link in a private/incognito browser window. The P43 optimized release candidate was verified before the P47/P48 README updates. Generate and verify a refreshed ZIP containing this README revision before uploading the final archive; do not treat the historical P43 checksum above as the checksum of a newer archive.
+The Drive folder is intended to contain the submission documents and the repository ZIP for the PoC. Evaluator access should be checked by opening each shared link in a private/incognito browser window. The P43 optimized release candidate was verified before the P47/P48/P50 README updates. Generate and verify a refreshed ZIP containing this README revision before uploading the final archive; do not treat the historical P43 checksum above as the checksum of a newer archive.
 
 ## 8. Individual Contribution
 
