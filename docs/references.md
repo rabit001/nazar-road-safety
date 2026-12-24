@@ -9,7 +9,7 @@ This document records the principal external datasets, model/software documentat
 - Project dataset: [UVH-26 on Hugging Face](https://huggingface.co/datasets/iisc-aim/UVH-26)
 - Technical report: [The Urban Vision Hackathon Dataset and Models (arXiv:2511.02563)](https://arxiv.org/abs/2511.02563)
 - Dataset licence stated by the dataset card: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)
-- NAZAR use: a 5K subset was used for the seven-class vehicle detector training workflow.
+- NAZAR use: the full official training split (21,349 images) was used for the seven-class vehicle detector; the official validation split (5,297 images) was used for evaluation. The dataset contains 26,646 images across its official train and validation splits.
 - Attribution: cite the UVH-26 dataset and its technical report when reusing the dataset or derived results. Preserve any attribution and notice requirements that apply to the downloaded version.
 
 ### India Driving Dataset (IDD)
