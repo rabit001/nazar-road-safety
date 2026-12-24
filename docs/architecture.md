@@ -61,7 +61,7 @@ Event repository         Video-job repository
 ## 4. Detector modes
 
 - `coco`: default detector path using the standard COCO model configuration.
-- `vehicle`: custom seven-class vehicle checkpoint trained using a 5K subset of UVH-26. It does not provide pedestrian detection.
+- `vehicle`: custom seven-class vehicle checkpoint trained using the full official UVH-26 training split (21,349 images) and evaluated on the official validation split (5,297 images). It does not provide pedestrian detection.
 - `combined`: runs the vehicle and IDD-derived pedestrian checkpoints as separate models at inference time. The models are not merged into one set of weights.
 
 The custom modes require the matching checkpoint files and their configured local paths. Checkpoints are not committed to this repository.
