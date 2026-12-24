@@ -286,7 +286,7 @@ The pedestrian model's validation recall is limited. It should be treated as a p
 |---|---|
 | Backend test suite (`pytest tests -q`) | 106 passed; 2 warnings |
 | Frontend production build (`npm run build`) | Passed; 2,075 modules transformed; 2.61 seconds |
-| Git synchronization | `main` and `origin/main` matched at commit `910fe52000acd9acf32b3a56f010369964473fdb` |
+| Git synchronization at P26 | `main` and `origin/main` matched at `910fe52000acd9acf32b3a56f010369964473fdb`; later commits update documentation only. Check the repository for the current HEAD. |
 | Existing P23 release candidate ZIP | 30.09 MB; 1,995 files; 0 forbidden files; SHA-256 `9DE6D59539E0BEA4E2A6A44A2E4D04BF80C929BFEBACAA9B241AF29A5C3E411C` |
 
 The P23 ZIP is the previously verified release candidate. Rebuild the release archive after this README update so that the archive contains the latest documentation.
