@@ -93,8 +93,8 @@ NAZAR is a decision-support prototype. It does not autonomously control traffic,
 ### Detector modes
 
 - `coco`: standard COCO detector; default mode.
-- `vehicle`: seven-class vehicle detector trained using a 5K subset of UVH-26. This mode does not detect pedestrians.
-- `combined`: runs the vehicle detector and the separately trained IDD pedestrian detector independently at inference time.
+- `vehicle`: seven-class vehicle detector trained on the full UVH-26 training split (21,349 images). This mode does not detect pedestrians.
+- `combined`: runs the vehicle detector and the separately trained IDD pedestrian detector independently at inference time. The vehicle and pedestrian models remain separate checkpoints.
 
 The combined detector uses these canonical class IDs:
 
@@ -239,11 +239,11 @@ Supported upload extensions are `.mp4`, `.avi`, `.mov`, and `.mkv`; the configur
 
 ### Datasets
 
-- **UVH-26:** Used to train the seven-class vehicle detector on a 5K subset. The dataset is released under CC BY 4.0; attribution is required. Dataset and model details: [UVH-26 on Hugging Face](https://huggingface.co/datasets/iisc-aim/UVH-26).
-- **India Driving Dataset (IDD):** Used for the pedestrian pilot model. The IDD detection data is subject to IIIT Hyderabad's academic/non-commercial EULA. Commercial use requires permission under the applicable terms. [IDD official website](https://idd.insaan.iiit.ac.in/).
+- **UVH-26:** The seven-class vehicle model was trained using the full official training split (21,349 images) and evaluated on the official validation split (5,297 images). The dataset contains 26,646 images across its official train/validation splits and is released under CC BY 4.0; attribution is required. [UVH-26 dataset](https://huggingface.co/datasets/iisc-aim/UVH-26).
+- **India Driving Dataset (IDD):** The pedestrian model was trained using the official training split (31,569 images) and evaluated using the official validation split (10,225 images); the official test split (4,794 images) was kept separate. The model maps the `person` annotation to the pedestrian class. IDD data is subject to IIIT Hyderabad's academic/non-commercial EULA. Commercial use and redistribution require permission under the applicable terms. [IDD official website](https://idd.insaan.iiit.ac.in/).
 - **COCO:** Used by the standard COCO detector mode.
 
-Raw and processed training datasets and custom model weights are maintained outside the Git repository. The repository contains training/evaluation scripts, not a self-contained copy of the datasets or trained binary checkpoints. A reviewer needs separately supplied checkpoint files to reproduce the custom vehicle and combined detector modes. The PoC ZIP should therefore include the permitted model artifacts where redistribution is allowed, or provide clear retrieval instructions and the required access route. Do not redistribute IDD-derived data or weights beyond the applicable academic/non-commercial terms.
+Raw and processed training datasets and custom model weights are maintained outside the Git repository. The repository contains training/evaluation scripts, not a self-contained copy of the datasets or trained binary checkpoints. A reviewer needs separately supplied checkpoint files to reproduce the custom vehicle and combined detector modes. Do not redistribute IDD-derived data or weights beyond the applicable academic/non-commercial terms. The full UVH-26 and IDD training/validation counts and model metrics below describe the recorded training and evaluation runs; they do not imply that datasets or checkpoints are included in this source repository.
 
 ### Software components
 
@@ -259,19 +259,37 @@ Ultralytics is distributed under AGPL-3.0, with separate licensing implications 
 
 ## 6. Results, Tests, and Current Limitations
 
-### Recorded engineering and prototype results
+### Recorded model validation and engineering results
 
-The following figures are from documented development tests and prototype runs. They are not field-validated road-safety outcomes.
+The following are recorded offline evaluation and engineering results. They are not field-validated road-safety outcomes, calibrated speed measurements, or evidence of crash reduction.
 
-| Validation | Recorded result |
+**Seven-class vehicle detector (UVH-26)**
+
+| Evaluation | Precision | Recall | F1 | mAP@0.50 | mAP@0.50:0.95 |
+|---|---:|---:|---:|---:|---:|
+| Official validation split (5,297 images; 63,497 instances) | 0.8395 | 0.7900 | 0.8140 | 0.8016 | 0.6908 |
+| Independent 500-image test | 0.8338 | 0.7686 | 0.7999 | 0.7870 | 0.6793 |
+
+Per-class mAP@0.50 on the official UVH-26 validation split: car 0.922, bus 0.829, truck 0.678, three-wheeler 0.901, two-wheeler 0.893, bicycle 0.682, and other vehicle 0.706.
+
+**Pedestrian detector (IDD)**
+
+| Evaluation | Precision | Recall | F1 | mAP@0.50 | mAP@0.50:0.95 |
+|---|---:|---:|---:|---:|---:|
+| Official validation split (10,225 images; confidence 0.25) | 0.8292 | 0.4327 | 0.5687 | 0.4114 | 0.2551 |
+
+The pedestrian model's validation recall is limited. It should be treated as a pilot detector, particularly for small or distant pedestrians. The independent UVH-26 test and official validation results are dataset-level metrics, not continuous-road-video or field-safety validation.
+
+**Current engineering verification (P26)**
+
+| Check | Recorded result |
 |---|---|
-| Backend CPU test suite (documented run) | 86 passed |
-| Real-video run: `video95.MOV`, M10.8 | 420 source frames; 4,312 tracked vehicle detections; 34 unique track IDs |
-| Risk-event output in that run | 705 events: 515 low, 51 medium, 70 high, 69 unknown |
-| Pedestrian detections in that video | 0; the clip was vehicle-only and does not validate pedestrian performance |
-| Independent IDD validation run, M10.9A | 500 images; 860 ground-truth pedestrians; 190 predicted pedestrians; 1,363 predicted vehicles |
-| Average processing time in that image-level run | 44.4 ms per image on GPU |
-| Browser upload run, M11.1 | API returned 202 Accepted; 300 of 420 frames processed; job completed |
+| Backend test suite (`pytest tests -q`) | 106 passed; 2 warnings |
+| Frontend production build (`npm run build`) | Passed; 2,075 modules transformed; 2.61 seconds |
+| Git synchronization | `main` and `origin/main` matched at commit `910fe52000acd9acf32b3a56f010369964473fdb` |
+| Existing P23 release candidate ZIP | 30.09 MB; 1,995 files; 0 forbidden files; SHA-256 `9DE6D59539E0BEA4E2A6A44A2E4D04BF80C929BFEBACAA9B241AF29A5C3E411C` |
+
+The P23 ZIP is the previously verified release candidate. Rebuild the release archive after this README update so that the archive contains the latest documentation.
 
 ### Test commands
 
@@ -307,7 +325,7 @@ npm run build
 - **Submission folder:** [Open the Google Drive folder](https://drive.google.com/drive/folders/14GR_WPBmw7mL7BrCiaX8rmEJmaHU17e7?usp=sharing)
 - **Source repository:** [rabit001/nazar-road-safety](https://github.com/rabit001/nazar-road-safety)
 
-The Drive folder is intended to contain the submission documents and the repository ZIP for the PoC. Evaluator access should be checked by opening each shared link in a private/incognito browser window.
+The Drive folder is intended to contain the submission documents and the repository ZIP for the PoC. Evaluator access should be checked by opening each shared link in a private/incognito browser window. The existing P23 release candidate was verified before this README revision; create and verify a refreshed ZIP before uploading the final archive.
 
 ## 8. Individual Contribution
 
