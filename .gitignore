@@ -41,3 +41,12 @@ ai-engine/video-tools/work/*.wav
 ai-engine/video-tools/work/*.jpg
 ai-engine/video-tools/work/ui_video/
 ai-engine/video-tools/work/overlays/
+
+# Root-level dataset directory
+/data/
+
+# Local demo project generated assets
+ai-engine/demo/openfilm_project/
+
+# Historical annotation backup
+ai-engine/annotations/traffic_before_bbox_fix.json
