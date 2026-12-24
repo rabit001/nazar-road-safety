@@ -280,16 +280,27 @@ Per-class mAP@0.50 on the official UVH-26 validation split: car 0.922, bus 0.829
 
 The pedestrian model's validation recall is limited. It should be treated as a pilot detector, particularly for small or distant pedestrians. The independent UVH-26 test and official validation results are dataset-level metrics, not continuous-road-video or field-safety validation.
 
-**Current engineering verification (P26)**
+**Current engineering verification (P41–P45)**
 
 | Check | Recorded result |
 |---|---|
-| Backend test suite (`pytest tests -q`) | 106 passed; 2 warnings |
-| Frontend production build (`npm run build`) | Passed; 2,075 modules transformed; 2.61 seconds |
-| Git synchronization at P26 | `main` and `origin/main` matched at `910fe52000acd9acf32b3a56f010369964473fdb`; later commits update documentation only. Check the repository for the current HEAD. |
-| Existing P23 release candidate ZIP | 30.09 MB; 1,995 files; 0 forbidden files; SHA-256 `9DE6D59539E0BEA4E2A6A44A2E4D04BF80C929BFEBACAA9B241AF29A5C3E411C` |
+| Backend test suite (`pytest tests -q`) | 108 passed; 2 warnings; 8.05 seconds |
+| Frontend production build (`npm ci` + `npm run build`) | Passed; 2,075 modules transformed; 2.36 seconds; 0 npm vulnerabilities |
+| Latest verified Git commit | `1469f0b547a35724912ed60cb79f5ba262d99162` (`main` == `origin/main`) |
+| Optimized release candidate ZIP (P43) | `NAZAR_P43_Optimized_Release_Candidate.zip`; 147 files; 221,627 bytes; SHA-256 `66D85CA8B371809B931F26260E43F9BDCD7F794C82FA107315381C4511D7070E` |
 
-The P23 ZIP is the previously verified release candidate. Rebuild the release archive after this README update so that the archive contains the latest documentation.
+The original P30 release remains historical, and P43 is the optimized release candidate.
+
+**Optimized event persistence architecture (P41)**
+
+- `RiskEventManager` tracks dirty event IDs (`_last_dirty_ids` / `get_last_dirty_events()`) for newly created, materially updated, or newly resolved events.
+- `TrafficAnalyticsPipeline` persists only dirty events rather than rewriting unchanged retained events on every frame, and retains `_pending_persist_ids` for retry after `DatabaseUnavailableError`.
+- In an isolated 11-frame regression test (`test_p41_pipeline_skips_unchanged_events_on_repository`), this reduced `save_event` calls from 11 to 2 (1 create + 1 resolve).
+
+**Verified E2E & browser demo results (P42 & P45)**
+
+- **P42 E2E (`CombinedDetector`, `POST /api/videos/upload?detector_type=combined`):** Processed 300 frames of `14365420-hd_1920_1080_60fps.mp4` in 198.57 seconds (`job_2ffab32c5d3c`, MongoDB persistence verified), generating 773 prototype heuristic risk events (`Low: 457`, `High: 174`, `Medium: 82`, `Unknown: 60` — not confirmed accidents).
+- **P45 Browser Rehearsal:** All six dashboard pages (`Dashboard`, `Video Monitoring`, `Risk Events`, `Analytics`, `Camera Locations`, `Settings`) rendered with 3 populated analytics charts, zero browser console errors, and zero HTTP 4xx/5xx API errors. `Camera Locations` uses explicitly labelled demo data, not live CCTV.
 
 ### Test commands
 
